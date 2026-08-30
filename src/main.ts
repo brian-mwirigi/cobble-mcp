@@ -17,6 +17,11 @@ import { registerFlightTools } from './tools/flight-tools.js';
 import { registerGameStateTools } from './tools/gamestate-tools.js';
 import { registerCraftingTools } from './tools/crafting-tools.js';
 import { registerFurnaceTools } from './tools/furnace-tools.js';
+import { registerSurveyTools } from './tools/survey-tools.js';
+import { registerBuildTools } from './tools/build-tools.js';
+import { registerGatherTools } from './tools/gather-tools.js';
+import { registerCombatTools } from './tools/combat-tools.js';
+import { registerSafetyTools } from './tools/safety-tools.js';
 
 setupStdioFiltering();
 
@@ -59,6 +64,11 @@ async function main() {
   registerGameStateTools(factory, getBot);
   registerCraftingTools(factory, getBot);
   registerFurnaceTools(factory, getBot);
+  registerSurveyTools(factory, getBot);
+  registerBuildTools(factory, getBot);
+  registerGatherTools(factory, getBot);
+  registerCombatTools(factory, getBot);
+  registerSafetyTools(factory, getBot);
 
   process.stdin.on('end', () => {
     connection.cleanup();

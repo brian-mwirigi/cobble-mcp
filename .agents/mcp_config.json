@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "minecraft": {
+      "command": "node",
+      "args": [
+        "c:/Users/Nesh/Desktop/minecraft-new/dist/main.js",
+        "--host",
+        "CIAHITLIST.aternos.me",
+        "--port",
+        "62112",
+        "--username",
+        "AntigravityBot"
+      ]
+    }
+  }
+}

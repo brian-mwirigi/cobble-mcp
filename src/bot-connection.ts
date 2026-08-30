@@ -2,6 +2,8 @@ import mineflayer from 'mineflayer';
 import pathfinderPkg from 'mineflayer-pathfinder';
 const { pathfinder, Movements } = pathfinderPkg;
 import minecraftData from 'minecraft-data';
+import { setupSafetyWatchdog } from './tools/safety-tools.js';
+import { CompanionBrain } from './companion/companion-brain.js';
 
 const SUPPORTED_MINECRAFT_VERSION = '1.21.11';
 
@@ -26,6 +28,7 @@ export class BotConnection {
   private isReconnecting = false;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly reconnectDelayMs: number;
+  private companion: CompanionBrain | null = null;
 
   constructor(config: BotConfig, callbacks: ConnectionCallbacks, reconnectDelayMs = 2000) {
     this.config = config;
@@ -73,7 +76,14 @@ export class BotConnection {
       const defaultMove = new Movements(bot, mcData);
       bot.pathfinder.setMovements(defaultMove);
 
-      bot.chat('LLM-powered bot ready to receive instructions!');
+      // Attach proactive safety watchdog (auto-eat & panic flee)
+      setupSafetyWatchdog(bot);
+
+      // Start autonomous Companion Brain (following, bodyguard, chat commands)
+      this.companion = new CompanionBrain(bot);
+      this.companion.start();
+
+      bot.chat('Antigravity companion online! I will follow you and defend you.');
       this.callbacks.onLog('info', `Bot connected successfully. Username: ${this.config.username}, Server: ${this.config.host}:${this.config.port}`);
     });
 
@@ -112,6 +122,10 @@ export class BotConnection {
 
       if (this.bot === bot) {
         try {
+          if (this.companion) {
+            this.companion.stop();
+            this.companion = null;
+          }
           bot.removeAllListeners();
           this.bot = null;
           this.callbacks.onLog('info', 'Bot instance cleaned up after disconnect');
