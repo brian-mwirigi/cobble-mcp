@@ -73,7 +73,11 @@ export class BotConnection {
       this.callbacks.onLog('info', 'Bot spawned in world');
 
       const mcData = minecraftData(bot.version);
-      const defaultMove = new Movements(bot, mcData);
+      const defaultMove = new Movements(bot, mcData) as any;
+      defaultMove.canDig = false; // Never break blocks/houses during navigation or following
+      defaultMove.allow1by1towers = false; // Never place random scaffolding blocks inside buildings
+      defaultMove.canOpenDoors = true;
+      defaultMove.allowParkour = true;
       bot.pathfinder.setMovements(defaultMove);
 
       // Attach proactive safety watchdog (auto-eat & panic flee)

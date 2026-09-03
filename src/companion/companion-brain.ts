@@ -4,7 +4,7 @@ const { goals } = pathfinderPkg;
 import minecraftData from 'minecraft-data';
 import { GoogleGenAI, Type, FunctionDeclaration } from '@google/genai';
 import * as dotenv from 'dotenv';
-dotenv.config();
+dotenv.config({ quiet: true });
 
 import { Vec3 } from 'vec3';
 import { log } from '../logger.js';
@@ -189,7 +189,13 @@ export class CompanionBrain {
     const onFire = (this.bot.entity as any)?.isOnFire || (this.bot.entity as any)?.metadata?.[0] === 1;
 
     // 2. Scan Entities within 24m
-    const hostileTypes = ['zombie', 'skeleton', 'spider', 'creeper', 'witch', 'slime', 'drowned', 'husk', 'phantom', 'pillager'];
+    const hostileTypes = [
+      'ender_dragon', 'dragon', 'enderman', 'wither', 'warden', 'elder_guardian', 'guardian',
+      'zombie', 'skeleton', 'spider', 'creeper', 'witch', 'slime', 'magma_cube',
+      'drowned', 'husk', 'phantom', 'pillager', 'vindicator', 'evoker', 'ravager',
+      'piglin', 'piglin_brute', 'hoglin', 'zombified_piglin', 'blaze', 'ghast',
+      'wither_skeleton', 'shulker', 'silverfish', 'endermite', 'cave_spider', 'stray', 'breeze', 'bogged'
+    ];
     const nearbyHostiles: string[] = [];
     const nearbyFriendlies: string[] = [];
     const nearbyPlayers: string[] = [];
@@ -263,14 +269,38 @@ export class CompanionBrain {
 - Active Player Chatting: ${username}`;
   }
 
+  private lastAiCallTime = 0;
+
   private async handlePlayerChat(username: string, message: string): Promise<void> {
+    const lowerUser = username.toLowerCase();
+    const lowerMsg = message.toLowerCase();
+
+    // Prevent infinite ping-pong loops between bots, self-messages, and error messages
+    if (
+      lowerUser === this.bot.username.toLowerCase() ||
+      lowerUser.includes('bot') ||
+      lowerMsg.startsWith('[ai brain') ||
+      lowerMsg.startsWith('thinking error') ||
+      lowerMsg.startsWith('antigravity companion') ||
+      lowerMsg.includes('exceeded your current qu')
+    ) {
+      return;
+    }
+
     this.targetPlayerName = username;
     log('info', `Received chat from ${username}: "${message}"`);
 
+    // If Gemini AI is not configured (e.g. running under Claude Desktop MCP), do not spam chat
     if (!this.ai) {
-      this.bot.chat(`[AI Brain offline] Please set GEMINI_API_KEY in .env!`);
       return;
     }
+
+    // Rate-limit AI calls to avoid 429 quota exhaustion (minimum 4s interval)
+    const now = Date.now();
+    if (now - this.lastAiCallTime < 4000) {
+      return;
+    }
+    this.lastAiCallTime = now;
 
     try {
       const spatialSnapshot = this.getSpatialPerceptionSnapshot(username);
@@ -324,7 +354,9 @@ Guidelines:
     } catch (err: unknown) {
       const errMsg = err instanceof Error ? err.message : String(err);
       log('error', `Gemini reasoning error: ${errMsg}`);
-      this.bot.chat(`Thinking error: ${errMsg.slice(0, 60)}`);
+      if (!errMsg.includes('429') && !errMsg.includes('Quota') && !errMsg.includes('quota')) {
+        this.bot.chat(`Thinking error: ${errMsg.slice(0, 60)}`);
+      }
     }
   }
 
@@ -447,17 +479,27 @@ Guidelines:
   }
 
   private async followTargetPlayer(): Promise<void> {
-    const playerEntity = this.targetPlayerName
-      ? this.bot.players[this.targetPlayerName]?.entity
-      : this.bot.nearestEntity(e => e.type === 'player' && (e as { username?: string }).username !== this.bot.username);
+    await autoEquipArmor(this.bot);
+    await equipBestWeapon(this.bot);
 
-    if (!playerEntity) return;
+    let playerEntity: any = null;
+    if (this.targetPlayerName && this.bot.players[this.targetPlayerName]?.entity) {
+      playerEntity = this.bot.players[this.targetPlayerName].entity;
+    }
+    if (!playerEntity) {
+      playerEntity = this.bot.nearestEntity(e => e.type === 'player' && (e as { username?: string }).username !== this.bot.username);
+      if (playerEntity && (playerEntity as { username?: string }).username) {
+        this.targetPlayerName = (playerEntity as { username?: string }).username!;
+      }
+    }
+
+    if (!playerEntity || !this.bot.entity) return;
     const dist = this.bot.entity.position.distanceTo(playerEntity.position);
 
-    if (dist > 3.5 && this.bot.pathfinder) {
+    if (dist > 2.5 && this.bot.pathfinder) {
       try {
-        const followGoal = new goals.GoalFollow(playerEntity, 2.5);
-        this.bot.pathfinder.setGoal(followGoal, false);
+        const followGoal = new goals.GoalFollow(playerEntity, 2.0);
+        this.bot.pathfinder.setGoal(followGoal, true);
       } catch {
         // ignore
       }
@@ -465,13 +507,28 @@ Guidelines:
   }
 
   private async defendNearby(targetName?: string): Promise<boolean> {
-    const hostileTypes = ['zombie', 'skeleton', 'spider', 'creeper', 'witch', 'slime', 'drowned', 'husk', 'phantom', 'pillager', 'vindicator', 'evoker', 'ravager', 'silverfish', 'cave_spider'];
-    const botPos = this.bot.entity.position;
+    const hostileTypes = [
+      'ender_dragon', 'dragon', 'enderman', 'wither', 'warden', 'elder_guardian', 'guardian',
+      'zombie', 'skeleton', 'spider', 'creeper', 'witch', 'slime', 'magma_cube',
+      'drowned', 'husk', 'phantom', 'pillager', 'vindicator', 'evoker', 'ravager',
+      'piglin', 'piglin_brute', 'hoglin', 'zombified_piglin', 'blaze', 'ghast',
+      'wither_skeleton', 'shulker', 'silverfish', 'endermite', 'cave_spider', 'stray', 'breeze', 'bogged'
+    ];
+    const botPos = this.bot.entity?.position;
+    if (!botPos) return false;
 
+    // Detect player position to guard both player and bot
+    const playerEntity = this.targetPlayerName
+      ? this.bot.players[this.targetPlayerName]?.entity
+      : this.bot.nearestEntity(e => e.type === 'player' && (e as { username?: string }).username !== this.bot.username);
+    const playerPos = playerEntity?.position;
+
+    // Scan up to 22 blocks around the bot OR the player
     const threat = this.bot.nearestEntity(e => {
       if (!e || e.type === 'player' || e.name === 'iron_golem' || e.name === 'villager') return false;
-      const dist = botPos.distanceTo(e.position);
-      if (dist > 10) return false;
+      const distToBot = botPos.distanceTo(e.position);
+      const distToPlayer = playerPos ? playerPos.distanceTo(e.position) : 999;
+      if (distToBot > 22 && distToPlayer > 22) return false;
       const eName = (e.name || '').toLowerCase();
       if (targetName) return eName.includes(targetName.toLowerCase());
       return hostileTypes.some(h => eName.includes(h));
@@ -480,32 +537,35 @@ Guidelines:
     if (!threat) return false;
 
     this.isBusy = true;
-    const mobName = threat.name || threat.type;
-    log('info', `Bodyguard engaging ${mobName}...`);
+    const mobName = threat.name || threat.type || 'hostile';
+    log('info', `Autonomous Bodyguard engaging ${mobName} at (${Math.round(threat.position.x)}, ${Math.round(threat.position.y)}, ${Math.round(threat.position.z)})...`);
 
     await autoEquipArmor(this.bot);
     await equipBestWeapon(this.bot);
 
     const startTime = Date.now();
-    while (Date.now() - startTime < 15000) {
+    const isLargeBoss = mobName.toLowerCase().includes('dragon') || mobName.toLowerCase().includes('wither') || mobName.toLowerCase().includes('warden');
+    const maxReach = isLargeBoss ? 8.0 : 4.0;
+
+    while (Date.now() - startTime < 20000) {
       if (!threat.isValid || (threat as { health?: number }).health === 0) break;
       const dist = this.bot.entity.position.distanceTo(threat.position);
 
-      if (dist > 3 && this.bot.pathfinder) {
+      if (dist > 3.0 && this.bot.pathfinder) {
         try {
-          this.bot.pathfinder.setGoal(new goals.GoalFollow(threat, 2.2), false);
+          this.bot.pathfinder.setGoal(new goals.GoalFollow(threat, 1.8), true);
         } catch {
           // ignore
         }
       }
 
-      if (dist <= 3.8) {
+      if (dist <= maxReach) {
         if (this.bot.lookAt) {
-          await this.bot.lookAt(threat.position.offset(0, 1, 0), true);
+          await this.bot.lookAt(threat.position.offset(0, threat.height ? threat.height * 0.6 : 1, 0), true);
         }
         this.bot.attack(threat);
       }
-      await new Promise(r => setTimeout(r, 550));
+      await new Promise(r => setTimeout(r, isLargeBoss ? 300 : 500));
     }
 
     if (this.bot.pathfinder) {
@@ -513,6 +573,8 @@ Guidelines:
     }
     await collectNearbyDrops(this.bot, 8);
     this.isBusy = false;
+    this.state = 'following';
+    await this.followTargetPlayer();
     return true;
   }
 

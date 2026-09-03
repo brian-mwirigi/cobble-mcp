@@ -1,57 +1,117 @@
-# Minecraft MCP Server
+# Cobble MCP 🧱🤖
 
-<a href="https://github.com/yuniko-software/minecraft-mcp-server/actions">
-  <img alt="CI" src="https://github.com/yuniko-software/minecraft-mcp-server/actions/workflows/build.yml/badge.svg">
-</a>
-<a href="https://github.com/yuniko-software">
-  <img alt="Contribution Welcome" src="https://img.shields.io/badge/Contribution-Welcome-blue">
-</a>
-<a href="https://github.com/yuniko-software/minecraft-mcp-server/releases/latest">
-  <img alt="Latest Release" src="https://img.shields.io/github/v/release/yuniko-software/minecraft-mcp-server?label=Latest%20Release">
-</a>
+<p align="center">
+  <strong>Autonomous AI Minecraft Companion & Model Context Protocol (MCP) Server</strong>
+</p>
 
-<img width="2063" height="757" alt="image" src="https://github.com/user-attachments/assets/3f0f0438-f079-4226-90bd-87b9e1311d19" />
+<p align="center">
+  <a href="https://github.com/brian-mwirigi/cobble-mcp"><img src="https://img.shields.io/badge/GitHub-brian--mwirigi%2Fcobble--mcp-181717?logo=github" alt="GitHub Repo"></a>
+  <img src="https://img.shields.io/badge/Minecraft-1.21.x-5b8c32?logo=minecraft" alt="Minecraft 1.21">
+  <img src="https://img.shields.io/badge/Node.js-%3E%3D20.10-339933?logo=node.js" alt="Node Version">
+  <img src="https://img.shields.io/badge/Protocol-MCP-4C1" alt="Model Context Protocol">
+  <img src="https://img.shields.io/badge/AI-Gemini%202.5%20Flash-4285F4?logo=google" alt="Gemini Powered">
+  <img src="https://img.shields.io/badge/Tests-141%20Passed-brightgreen" alt="Tests">
+  <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License">
+</p>
 
-___
+---
 
-> [!IMPORTANT]
-> Currently supports Minecraft version 1.21.11. Newer versions may not work with this MCP server, but we will add support as soon as possible.
+Created and maintained by **[Brian Mwirigi](https://github.com/brian-mwirigi)**, **Cobble MCP** transforms a standard Minecraft bot into a sentient, survival-ready AI companion. 
 
-https://github.com/user-attachments/assets/6f17f329-3991-4bc7-badd-7cde9aacb92f
+Cobble MCP operates on a **dual-engine architecture**:
+1. **Full Model Context Protocol (MCP) Server**: Directly controls Minecraft through [Claude Desktop](https://claude.ai/download), Antigravity IDE, Cursor, or any MCP-compatible AI client.
+2. **Autonomous Gemini 2.5 Companion Brain**: A built-in real-time perception engine with 360-degree spatial awareness, survival reflex watchdogs, combat bodyguard instincts, and voice/chat interaction.
 
-A Minecraft bot powered by large language models and [Mineflayer API](https://github.com/PrismarineJS/mineflayer). This bot uses the [Model Context Protocol](https://github.com/modelcontextprotocol) (MCP) to enable Claude and other supported models to control a Minecraft character.
+---
 
-<a href="https://glama.ai/mcp/servers/@yuniko-software/minecraft-mcp-server">
-  <img width="380" height="200" src="https://glama.ai/mcp/servers/@yuniko-software/minecraft-mcp-server/badge" alt="mcp-minecraft MCP server" />
-</a>
+## 🌟 Key Features
 
-## Prerequisites
+### 🛡️ Autonomous Bodyguard & Threat Radar
+- **22-Meter Dual Radar**: Continuously scans the environment around both the bot and the player.
+- **Auto-Engage Combat**: The moment a threat enters the perimeter, the bot draws its weapon, pathfinds dynamically toward the mob, and strikes until defeated.
+- **Boss & Flying Combat**: Extended hit reach and aerial pursuit for **Ender Dragons**, **Withers**, **Wardens**, **Endermen**, and all standard hostile mobs.
+- **Auto-Equip Arsenal**: Instantly equips best armor (Netherite/Diamond) and highest-damage weapon prior to swinging.
+- **Seamless Follow Resumption**: Automatically gathers dropped loot and runs back to your side the moment combat ends.
 
-- Git
-- Node.js (>= 20.10.0)
-- A running Minecraft game (the setup below was tested with Minecraft 1.21.8 Java Edition included in Microsoft Game Pass)
-- An MCP-compatible client. Claude Desktop will be used as an example, but other MCP clients are also supported
+### 🚶 House-Safe Player Escort & Navigation
+- **Anti-Grief Pathfinder**: Configured with `canDig = false` and `allow1by1towers = false` so the bot **never breaks walls, roofs, or doors** when navigating inside player houses.
+- **Dynamic Tracking**: Follows moving players smoothly with door-opening and parkour abilities.
 
-## Getting started
+### 🏗️ Architectural Survey & Multi-Phase Construction
+- **Site Survey Engine (`survey-site`)**: Scans topography, elevation profiles, ground slope, clearance volume, and obstacle densities before building.
+- **Voxel Construction Engine (`build`, `mc_build`)**: Multi-phase bottom-to-top automated construction with material calculations, error recovery, and pause/resume tracking.
+- **Automated Blueprints**: Build emergency bunkers, domes, shelters, houses, walls, and towers on demand.
 
-This bot is designed to be used with Claude Desktop through the Model Context Protocol (MCP).
+### ⛏️ Smart Gathering & Inventory Sharing
+- **Heuristic Mining (`gather-resource`)**: Automatically selects the optimal harvest tool (axes for logs/wood, pickaxes for stone/ores, shovels for dirt/sand).
+- **Item Gifting (`drop-item`)**: Tossa weapons, armor, or mined materials directly to the player at any time.
 
-### Run Minecraft
+### 🍲 Survival & Reflex Watchdogs
+- **Auto-Eat Watchdog**: Monitors hunger and health, proactively consuming high-saturation food (Golden Carrots, Cooked Beef, Enchanted Apples).
+- **Hazard Avoidance**: Automatically douses fire by jumping into nearby water, sleeps through the night in nearby beds, or digs emergency survival shelters when trapped.
 
-Create a singleplayer world and open it to LAN (`ESC -> Open to LAN`). Bot will try to connect using port `25565` and hostname `localhost`. These parameters could be configured in `claude_desktop_config.json` on a next step. 
+---
 
-### MCP Configuration
+## 📋 Available MCP Tools (30+)
 
-Make sure that [Claude Desktop](https://claude.ai/download) is installed. Open `File -> Settings -> Developer -> Edit Config`. It should open installation directory. Find file with a name `claude_desktop_config.json` and insert the following code:
+| Category | Tools | Description |
+| :--- | :--- | :--- |
+| **Combat & Defense** | `attack-entity`, `health-status`, `flee-threats` | Autonomous mob hunting, health checks, tactical retreat |
+| **Survey & Building** | `survey-site`, `build`, `build-status`, `cancel-build` | Terrain analysis, blueprint construction, status tracking |
+| **Gathering & Inventory**| `gather-resource`, `collect-drops`, `list-inventory`, `find-item`, `equip-item`, `drop-item` | Smart resource mining, drop pickup, inventory management |
+| **Movement & Flight** | `get-position`, `move-to-position`, `look-at`, `jump`, `move-in-direction`, `fly-to` | Precise navigation, aerial creative flight, camera control |
+| **World Interaction** | `place-block`, `dig-block`, `get-block-info`, `find-blocks`, `smelt-item` | Block manipulation, inspection, furnace management |
+| **Survival & Social** | `eat-food`, `sleep-or-shelter`, `send-chat`, `read-chat`, `detect-gamemode` | Nutrition, resting, chat communication, gamemode checks |
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- **Node.js**: `>= 20.10.0`
+- **Git**
+- **Minecraft Java Edition**: Tested with version `1.21.x`
+
+### Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/brian-mwirigi/cobble-mcp.git
+cd cobble-mcp
+
+# Install dependencies
+npm install
+
+# Build the project
+npm run build
+```
+
+### Setup Environment
+
+Create a `.env` file in the project root:
+
+```env
+# Optional: Required if using autonomous Gemini in-game companion chat
+GEMINI_API_KEY=your_gemini_api_key_here
+```
+
+---
+
+## 🤖 Using with Claude Desktop
+
+Open your Claude Desktop configuration file:
+- **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
+- **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
+
+Add the `cobble-mcp` server:
 
 ```json
 {
   "mcpServers": {
     "minecraft": {
-      "command": "npx",
+      "command": "node",
       "args": [
-        "-y",
-        "github:yuniko-software/minecraft-mcp-server",
+        "C:/path/to/cobble-mcp/dist/main.js",
         "--host",
         "localhost",
         "--port",
@@ -64,70 +124,42 @@ Make sure that [Claude Desktop](https://claude.ai/download) is installed. Open `
 }
 ```
 
-Double-check that right `--port` and `--host` parameters were used. Make sure to completely reboot the Claude Desktop application (should be closed in OS tray). 
-
-## Running
-
-Make sure Minecraft game is running and the world is opened to LAN. Then start Claude Desktop application and the bot should join the game. 
-
-**It could take some time for Claude Desktop to boot the MCP server**. The marker that the server has booted successfully:
-
-<img width="885" height="670" alt="image" src="https://github.com/user-attachments/assets/ccbb42f8-6544-462c-8ac1-8af13ddfcddd" />
-
-You can give bot any commands through any active Claude Desktop chat. You can also upload images of buildings and ask bot to build them 😁
-
-Don't forget to mention that bot should do something in Minecraft in your prompt. Because saying this is a trigger to run MCP server. It will ask for your permissions.
-
-Using Claude Sonnet could give you some interesting results. The bot-agent would be really smart 🫡
-
-Example usage: [shared Claude chat](https://claude.ai/share/535d5f69-f102-4cdb-9801-f74ea5709c0b)
-
-## Available Commands
-
-Once connected to a Minecraft server, Claude can use these commands:
-
-### Movement
-- `get-position` - Get the current position of the bot
-- `move-to-position` - Move to specific coordinates
-- `look-at` - Make the bot look at specific coordinates
-- `jump` - Make the bot jump
-- `move-in-direction` - Move in a specific direction for a duration
-
-### Flight
-- `fly-to` - Make the bot fly directly to specific coordinates
-
-### Inventory
-- `list-inventory` - List all items in the bot's inventory
-- `find-item` - Find a specific item in inventory
-- `equip-item` - Equip a specific item
-
-### Block Interaction
-- `place-block` - Place a block at specified coordinates
-- `dig-block` - Dig a block at specified coordinates
-- `get-block-info` - Get information about a block
-- `find-blocks` - Find one or more nearby blocks of a specific type
-
-### Furnace
-- `smelt-item` - Smelt items using a furnace-like block
-
-### Entity Interaction
-- `find-entity` - Find the nearest entity of a specific type
-
-### Communication
-- `send-chat` - Send a chat message in-game
-- `read-chat` - Get recent chat messages from players
-
-### Game State
-- `detect-gamemode` - Detect the gamemode on game
-
-## Contributing
-
-Feel free to submit pull requests or open issues for improvements. All refactoring commits, functional and test contributions, issues and discussion are greatly appreciated!
-
-To get started with contributing, please see [CONTRIBUTING.md](CONTRIBUTING.md).
+> [!TIP]
+> For remote multiplayer or hosted servers (e.g. Aternos):
+> Set `--host` to your server address (e.g. `yourserver.aternos.me`) and `--port` to your server's assigned port.
 
 ---
 
-⭐ If you find this project useful, please consider giving it a star on GitHub! ⭐
+## 🎮 Running Minecraft
 
-Your support helps make this project more visible to other people who might benefit from it.
+1. Launch Minecraft Java Edition `1.21.x`.
+2. Start a singleplayer world and open it to LAN (`ESC` $\rightarrow$ **Open to LAN**), or join your server.
+3. Start Claude Desktop or run the standalone companion:
+
+```bash
+npm start -- --host localhost --port 25565 --username AntigravityBot
+```
+
+---
+
+## 🧪 Testing
+
+Cobble MCP comes with a comprehensive suite of 140+ unit and integration tests:
+
+```bash
+npm test
+```
+
+---
+
+## 👤 Author
+
+**Brian Mwirigi**
+- GitHub: [@brian-mwirigi](https://github.com/brian-mwirigi)
+- Repository: [brian-mwirigi/cobble-mcp](https://github.com/brian-mwirigi/cobble-mcp)
+
+---
+
+## 📄 License
+
+This project is licensed under the [MIT License](LICENSE).

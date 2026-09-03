@@ -108,7 +108,13 @@ export function registerCombatTools(factory: ToolFactory, getBot: () => Bot): vo
       await autoEquipArmor(bot);
       await equipBestWeapon(bot);
 
-      const hostileMobs = ['zombie', 'skeleton', 'spider', 'creeper', 'enderman', 'witch', 'slime', 'drowned', 'husk', 'phantom'];
+      const hostileMobs = [
+        'ender_dragon', 'dragon', 'enderman', 'wither', 'warden', 'elder_guardian', 'guardian',
+        'zombie', 'skeleton', 'spider', 'creeper', 'witch', 'slime', 'magma_cube',
+        'drowned', 'husk', 'phantom', 'pillager', 'vindicator', 'evoker', 'ravager',
+        'piglin', 'piglin_brute', 'hoglin', 'zombified_piglin', 'blaze', 'ghast',
+        'wither_skeleton', 'shulker', 'silverfish', 'endermite', 'cave_spider', 'stray', 'breeze', 'bogged'
+      ];
 
       // Find matching entity
       const target = bot.nearestEntity(e => {
@@ -141,11 +147,19 @@ export function registerCombatTools(factory: ToolFactory, getBot: () => Bot): vo
         }
 
         const dist = bot.entity.position.distanceTo(target.position);
+        const isDragon = (target.name || target.type || '').toLowerCase().includes('dragon');
+        const maxReach = isDragon ? 10.0 : 4.0;
 
-        // Pathfind close to target
-        if (dist > 3.2 && bot.pathfinder) {
+        // In creative mode or for flying bosses, fly directly to target
+        if (bot.game?.gameMode === 'creative' && bot.creative?.flyTo && dist > 3.0) {
           try {
-            const followGoal = new goals.GoalFollow(target, 2.5);
+            await bot.creative.flyTo(target.position.offset(0, isDragon ? 1 : 0, 0));
+          } catch {
+            // ignore
+          }
+        } else if (dist > 3.2 && bot.pathfinder) {
+          try {
+            const followGoal = new goals.GoalFollow(target, 2.0);
             bot.pathfinder.setGoal(followGoal, false);
           } catch {
             // ignore
@@ -153,10 +167,10 @@ export function registerCombatTools(factory: ToolFactory, getBot: () => Bot): vo
         }
 
         // Aim and hit
-        if (dist <= 3.8) {
+        if (dist <= maxReach) {
           try {
             if (bot.lookAt) {
-              await bot.lookAt(target.position.offset(0, target.height ? target.height * 0.75 : 1, 0), true);
+              await bot.lookAt(target.position.offset(0, target.height ? target.height * 0.5 : 1, 0), true);
             }
             bot.attack(target);
           } catch (atkErr) {
@@ -164,8 +178,8 @@ export function registerCombatTools(factory: ToolFactory, getBot: () => Bot): vo
           }
         }
 
-        // Delay between hits (approx 500ms for sword cooldown)
-        await new Promise(r => setTimeout(r, 550));
+        // Delay between hits
+        await new Promise(r => setTimeout(r, isDragon ? 250 : 500));
       }
 
       // Clear pathfinder goal

@@ -78,4 +78,28 @@ export function registerInventoryTools(factory: ToolFactory, getBot: () => minef
       return factory.createResponse(`Equipped ${item.name} to ${destination}`);
     }
   );
+
+  factory.registerTool(
+    "drop-item",
+    "Drop or toss an item from inventory to the ground for the player",
+    {
+      itemName: z.string().describe("Name of the item to drop"),
+      count: z.coerce.number().optional().describe("Number of items to drop (default: 1)")
+    },
+    async ({ itemName, count }) => {
+      const bot = getBot();
+      const items = bot.inventory.items();
+      const item = items.find((item) =>
+        item.name.includes(itemName.toLowerCase())
+      );
+
+      if (!item) {
+        return factory.createResponse(`Couldn't find any item matching '${itemName}' in inventory`);
+      }
+
+      const dropAmount = count ? Math.min(count, item.count) : item.count;
+      await bot.toss(item.type, null, dropAmount);
+      return factory.createResponse(`Dropped ${dropAmount}x ${item.name}`);
+    }
+  );
 }
